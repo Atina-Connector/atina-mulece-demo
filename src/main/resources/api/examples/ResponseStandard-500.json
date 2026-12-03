@@ -1,0 +1,11 @@
+{
+    "apiVersion": "v1",
+    "appName": "fe-mule",
+    "error": {
+        "code": 500,
+        "message": "Invocation of Constructor ",
+        "reason": "",
+        "errType": "",
+        "correlationId": "adac70e0-cf31-11ed-84ca-106fd956ebbf"
+    }
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd  http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd          http://www.mulesoft.org/schema/mule/core         http://www.mulesoft.org/schema/mule/core/current/mule.xsd         http://www.mulesoft.org/schema/mule/http         http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd         http://www.mulesoft.org/schema/mule/mule-apikit         http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+    <!-- HTTP Listener -->
+    <http:listener-config name="api-employee-demo-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <db:config name="Database_Config" doc:name="Database Config" doc:id="5f9082cc-35f2-464d-ad22-edd167eac049" >
+		<db:generic-connection url="jdbc:postgresql://ep-black-forest-23969261.us-east-2.aws.neon.tech/acqua-demo" driverClassName="org.postgresql.Driver" user="javier.godino" password="uTfACQEDRl65" />
+	</db:config>
+    <!-- APIkit Configuration -->
+    <apikit:config name="api-employee-demo-config" api="api-employee-demo.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <!-- Main API Flow -->
+	<flow name="api-employee-demo-main">
+        <http:listener config-ref="api-employee-demo-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="api-employee-demo-config" />
+        <!-- APIkit Error Handling -->
+        <error-handler>
+            <on-error-continue type="APIKIT:BAD_REQUEST">
+                <set-variable variableName="httpStatus" value="400" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Bad request&quot;}]" />
+            </on-error-continue>
+            <on-error-continue type="APIKIT:NOT_FOUND">
+                <set-variable variableName="httpStatus" value="404" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Resource not found&quot;}]" />
+            </on-error-continue>
+            <on-error-continue type="APIKIT:METHOD_NOT_ALLOWED">
+                <set-variable variableName="httpStatus" value="405" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Method not allowed&quot;}]" />
+            </on-error-continue>
+            <on-error-continue type="APIKIT:NOT_ACCEPTABLE">
+                <set-variable variableName="httpStatus" value="406" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Not acceptable&quot;}]" />
+            </on-error-continue>
+            <on-error-continue type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <set-variable variableName="httpStatus" value="415" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Unsupported media type&quot;}]" />
+            </on-error-continue>
+            <on-error-continue type="APIKIT:NOT_IMPLEMENTED">
+                <set-variable variableName="httpStatus" value="501" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Not implemented&quot;}]" />
+            </on-error-continue>
+        </error-handler>
+    </flow>
+    <!-- APIkit Console -->
+    <flow name="api-employee-demo-console">
+        <http:listener config-ref="api-employee-demo-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="api-employee-demo-config" />
+        <error-handler>
+            <on-error-continue type="APIKIT:NOT_FOUND">
+                <set-variable variableName="httpStatus" value="404" />
+                <set-payload mimeType="application/json" value="#[output application/json --- {message: &quot;Resource not found&quot;}]" />
+            </on-error-continue>
+        </error-handler>
+    </flow>
+    <!-- GET /v1/empleado -->
+    <!-- POST /v1/empleado -->
+    <flow name="get:\v1\employee:api-employee-demo-config">
+        <db:select doc:name="Select" doc:id="f4483427-2b76-4b59-93c0-49809031650f" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT * FROM empleados WHERE area = :area]]></db:sql>
+			<db:input-parameters ><![CDATA[#[%dw 2.0
+output application/java
+---
+{
+	area: attributes.queryParams.sector
+}]]]></db:input-parameters>
+		</db:select>
+		<set-payload value="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	registros: payload map ( payload01 , indexOfPayload01 ) -&gt; {&#10;		fechaNacimiento: payload01.fecha_nacimiento,&#10;		nombre: payload01.nombre,&#10;		sector: payload01.area&#10;	}&#10;}]" doc:name="Set Payload" doc:id="1598ef11-f0f4-4e73-9fc2-ea7263340de1" />
+		</flow>
+    <flow name="post:\v1\employee:application\json:api-employee-demo-config">
+        <db:insert doc:name="Insert" doc:id="e6c83eb6-741c-4016-a958-405d71ce34fc" config-ref="Database_Config">
+			<db:sql ><![CDATA[INSERT INTO empleados (nombre, fecha_nacimiento, area)
+VALUES (:name, :dateOfBirth, :department)]]></db:sql>
+			<db:input-parameters ><![CDATA[#[%dw 2.0
+output application/java
+---
+{
+	name: payload.name,
+        dateOfBirth: payload.dateOfBirth,
+        department: payload.department
+}]]]></db:input-parameters>
+		</db:insert>
+		<set-payload doc:name="Create Employee" mimeType="application/json" encoding="UTF-8" value="#[output application/json ---             {                 message: &quot;Employee created successfully&quot;             }]" />
+    </flow>
+</mule>

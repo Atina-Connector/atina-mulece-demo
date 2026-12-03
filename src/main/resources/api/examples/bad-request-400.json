@@ -1,0 +1,15 @@
+{
+    "apiVersion": "v1",
+    "appName": "ventas-informadas-actual",
+    "error": {
+        "code": "400",
+        "message": "/",
+        "errors": [
+            {
+                "reason": "APIKIT:NOT_FOUND",
+                "message": "/",
+                "correlationId": "fd09cfc0-0155-11ed-bbc4-d6258bc70a5b"
+            }
+        ]
+    }
+}

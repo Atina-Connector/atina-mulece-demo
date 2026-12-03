@@ -1,0 +1,106 @@
+#%RAML 1.0
+title: Atina Employee Demo API
+version: v1
+
+baseUri: https://platform.atina-connection.com/demo-api/api
+protocols:
+  - HTTPS
+  - HTTP
+
+mediaType: application/json
+
+description: |
+  Employee Management API deployed on Atina Integration Platform.
+
+  This API demonstrates how enterprise applications can expose
+  business services through a secure, centrally managed API Gateway.
+
+documentation:
+  - title: Overview
+    content: |
+      The Employee Demo API provides endpoints for retrieving
+      and creating employee records.
+
+      The API is published through Atina Integration Platform,
+      which provides HTTPS access, API routing, security,
+      and centralized management.
+
+types:
+  Sector:
+    type: string
+    description: Department to which an employee belongs.
+    enum:
+      - HUMAN_RESOURCES
+      - PURCHASING
+      - LOGISTICS
+    example: HUMAN_RESOURCES
+
+/v1:
+  /employee:
+    displayName: Employee Management
+    description: Operations for retrieving and creating employees.
+
+    get:
+      displayName: Get Employees
+      description: |
+        Retrieves employees belonging to the specified department.
+
+      queryParameters:
+        sector:
+          displayName: Department
+          description: |
+            Department used to filter employee records.
+          type: Sector
+          required: true
+          example: HUMAN_RESOURCES
+
+      responses:
+        200:
+          description: Employees retrieved successfully.
+          body:
+            application/json:
+              example: !include examples/employee-200.json
+
+        400:
+          description: |
+            Invalid request. The sector parameter is required
+            and must contain a supported value.
+          body:
+            application/json:
+              example: !include examples/bad-request-400.json
+
+        500:
+          description: Internal server error.
+          body:
+            application/json:
+              example: !include examples/ResponseStandard-500.json
+
+    post:
+      displayName: Create Employee
+      description: |
+        Creates a new employee using the information
+        provided in the request body.
+
+      body:
+        application/json:
+          description: Employee information.
+          example: !include examples/employee-request-200.json
+
+      responses:
+        200:
+          description: Employee processed successfully.
+          body:
+            application/json:
+              example: !include examples/employee-response-200.json
+
+        400:
+          description: Invalid employee information.
+          body:
+            application/json:
+              example: !include examples/ResponseStandard-400.json
+
+        500:
+          description: Internal server error.
+          body:
+            application/json:
+              example: !include examples/ResponseStandard-500.json
