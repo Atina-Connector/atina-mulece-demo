@@ -37,6 +37,11 @@
 							<groupId>org.postgresql</groupId>
 							<artifactId>postgresql</artifactId>
 						</sharedLibrary>
+						<!-- ActiveMQ Client -->
+						<sharedLibrary>
+							<groupId>org.apache.activemq</groupId>
+							<artifactId>activemq-client</artifactId>
+						</sharedLibrary>
 					</sharedLibraries>
 				</configuration>
 			</plugin>
@@ -78,25 +83,35 @@
 			<artifactId>otel-mule4-agent</artifactId>
 			<version>0.4.1</version>
 		</dependency>
-
+		<dependency>
+			<groupId>org.mule.connectors</groupId>
+			<artifactId>mule-jms-connector</artifactId>
+			<version>2.0.0</version>
+			<classifier>mule-plugin</classifier>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.activemq</groupId>
+			<artifactId>activemq-client</artifactId>
+			<version>6.1.8</version>
+		</dependency>
 	</dependencies>
 
 	<repositories>
-	
+
 		<repository>
 			<id>anypoint-exchange-v3</id>
 			<name>Anypoint Exchange</name>
 			<url>https://maven.anypoint.mulesoft.com/api/v3/maven</url>
 			<layout>default</layout>
 		</repository>
-		
+
 		<repository>
 			<id>mulesoft-releases</id>
 			<name>MuleSoft Releases Repository</name>
 			<url>https://repository.mulesoft.org/nexus/repository/releases/</url>
 			<layout>default</layout>
 		</repository>
-		
+
 		<repository>
 			<snapshots>
 				<enabled>true</enabled>
@@ -112,7 +127,7 @@
 			<name>libs-snapshot</name>
 			<url>https://jfrog.atina-connection.com/artifactory/libs-snapshot</url>
 		</repository>
-		
+
 	</repositories>
 
 	<pluginRepositories>

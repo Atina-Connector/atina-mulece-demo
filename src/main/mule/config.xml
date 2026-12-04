@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:db="http://www.mulesoft.org/schema/mule/db"
+<mule xmlns:jms="http://www.mulesoft.org/schema/mule/jms"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
 	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/jms http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd 
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
 	
 	<import file="tracer.xml"/>
@@ -13,5 +15,14 @@ http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/cu
 	</db:config>
 		
 	<configuration-properties doc:name="Configuration properties" doc:id="b9b08205-ffc7-4bde-9db5-ed8da723a141" file="properties/application.yaml" />
+ 
+	 <object name="brokerFactory" class="org.apache.activemq.ActiveMQConnectionFactory">
+	    <property key="brokerURL" value="tcp://${mq.host}:${mq.port}"/>
+	</object>
+	
+	<jms:config name="JMS_Config" doc:name="JMS Config" doc:id="b153b83e-4811-4cc9-8b08-3449d9e8368b" >
+		<jms:active-mq-connection username="${mq.user}" password="${mq.password}" connectionFactory="brokerFactory"/>
+	</jms:config>
+ 
  
 	</mule>

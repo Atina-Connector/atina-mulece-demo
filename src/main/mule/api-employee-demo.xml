@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd  http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd          http://www.mulesoft.org/schema/mule/core         http://www.mulesoft.org/schema/mule/core/current/mule.xsd         http://www.mulesoft.org/schema/mule/http         http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd         http://www.mulesoft.org/schema/mule/mule-apikit         http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd
-http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+<mule xmlns:jms="http://www.mulesoft.org/schema/mule/jms" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd  http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd          http://www.mulesoft.org/schema/mule/core         http://www.mulesoft.org/schema/mule/core/current/mule.xsd         http://www.mulesoft.org/schema/mule/http         http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd         http://www.mulesoft.org/schema/mule/mule-apikit         http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/jms http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd">
     <!-- HTTP Listener -->
     <http:listener-config name="api-employee-demo-httpListenerConfig">
         <http:listener-connection host="0.0.0.0" port="${http.port}" />
@@ -9,6 +10,7 @@ http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/cu
     <!-- APIkit Configuration -->
     <apikit:config name="api-employee-demo-config" api="api-employee-demo.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
     <!-- Main API Flow -->
+
 	<flow name="api-employee-demo-main">
         <http:listener config-ref="api-employee-demo-httpListenerConfig" path="/api/*">
             <http:response statusCode="#[vars.httpStatus default 200]">
@@ -84,10 +86,15 @@ output application/java
 		</flow>
     <flow name="post:\v1\employee:application\json:api-employee-demo-config">
         <logger level="INFO" doc:name="Logger" doc:id="c8fbfd72-f077-4d54-8b41-3088d1ea0721" message="Start POST employee" category="com.atina" />
+		<jms:publish doc:name="Publish" doc:id="81fcbb64-381b-42d6-9d9d-2f02d5918d45" config-ref="JMS_Config" destination="request" sendCorrelationId="ALWAYS"/>
+		<set-payload doc:name="Create Employee" mimeType="application/json" encoding="UTF-8" value="#[output application/json ---             {                 message: &quot;Employee created successfully&quot;             }]" />
+    </flow>
+	<flow name="api-employee-demoFlow" doc:id="b0e6d324-c2e9-4c84-b246-5945dc231050" >
+		<jms:listener doc:name="On New Message" doc:id="859202e0-9564-478b-8291-b699d6ce2095" config-ref="JMS_Config" destination="request" ackMode="IMMEDIATE"/>
 		<db:insert doc:name="Insert" doc:id="e6c83eb6-741c-4016-a958-405d71ce34fc" config-ref="Database_Config">
-			<db:sql ><![CDATA[INSERT INTO empleados (nombre, fecha_nacimiento, area)
+			<db:sql><![CDATA[INSERT INTO empleados (nombre, fecha_nacimiento, area)
 VALUES (:name, :dateOfBirth, :department)]]></db:sql>
-			<db:input-parameters ><![CDATA[#[%dw 2.0
+			<db:input-parameters><![CDATA[#[%dw 2.0
 output application/java
 ---
 {
@@ -96,6 +103,6 @@ output application/java
         department: payload.department
 }]]]></db:input-parameters>
 		</db:insert>
-		<set-payload doc:name="Create Employee" mimeType="application/json" encoding="UTF-8" value="#[output application/json ---             {                 message: &quot;Employee created successfully&quot;             }]" />
-    </flow>
+		<logger level="INFO" doc:name="Logger" doc:id="696cbef3-e81a-4f72-b19c-c7414cde531c" message="Employee created successfully" category="com.atina"/>
+	</flow>
 </mule>
