@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+
+    <object name="_otelStarter" class="io.opentelemetry.mule4.agent.OtelStarter">
+        <property key="serviceName" value="${app.name}"/>
+        <!-- optional, with a property of your application that holds its version:
+        <property key="serviceVersion" value="${your.version.property}"/> -->
+    </object>
+    <object name="_otelPipelineNotifications"
+        class="io.opentelemetry.mule4.agent.OtelPipelineNotificationListener"/>
+    <object name="_otelMessageProcessorNotifications"
+        class="io.opentelemetry.mule4.agent.OtelMessageProcessorNotificationListener"/>
+    <object name="_otelExceptionNotifications"
+        class="io.opentelemetry.mule4.agent.OtelExceptionNotificationListener"/>
+
+    <notifications>
+        <notification event="PIPELINE-MESSAGE"/>
+        <notification event="MESSAGE-PROCESSOR"/>
+        <notification event="EXCEPTION"/>
+        <notification-listener ref="_otelMessageProcessorNotifications"/>
+        <notification-listener ref="_otelPipelineNotifications"/>
+        <notification-listener ref="_otelExceptionNotifications"/>
+    </notifications>
+</mule>
